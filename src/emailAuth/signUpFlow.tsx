@@ -70,6 +70,12 @@ export interface EmailSignUpFlowProps {
   fields?: ReactNode;
   /** Extra sign-up metadata stored with the user (e.g. `{ locale }`) */
   metadata?: SignUpMetadata;
+  /**
+   * Title of the account step (translated by the app), when the host already says
+   * "create your account" (e.g. its sheet title) and the step should not repeat it.
+   * @default t('auth:signUpFlow.account_title')
+   */
+  accountTitle?: string;
   /** App steps after the code, in order */
   steps?: EmailSignUpStep[];
   /** Called with each step shown, the first one included (e.g. a link only on `'account'`) */
@@ -247,6 +253,7 @@ function CodeStep({
 export function EmailSignUpFlow({
   fields,
   metadata,
+  accountTitle,
   steps = [],
   onStepChange,
   onDone,
@@ -456,7 +463,7 @@ export function EmailSignUpFlow({
               <StepHeader
                 titleId={titleId}
                 titleRef={titleRef}
-                title={t('signUpFlow.account_title')}
+                title={accountTitle ?? t('signUpFlow.account_title')}
                 position={1}
                 total={total}
               />

@@ -273,6 +273,12 @@ describe('EmailSignUpFlow', () => {
     expect(sessionStorage.getItem(SIGN_UP_FLOW_STORAGE_KEY)).toBeNull();
   });
 
+  it('accountTitle replaces the account step title (host already says "create")', () => {
+    renderFlow({ accountTitle: 'Your sign-in details' });
+    expect(screen.getByRole('heading', { name: 'Your sign-in details' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Create your account' })).toBeNull();
+  });
+
   it('ignores a tampered stored step', () => {
     sessionStorage.setItem(
       SIGN_UP_FLOW_STORAGE_KEY,

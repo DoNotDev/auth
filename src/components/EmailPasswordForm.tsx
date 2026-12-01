@@ -15,7 +15,14 @@
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
 
-import { Button, BUTTON_VARIANT, Stack, Text } from '@donotdev/components';
+import {
+  Alert,
+  ALERT_VARIANT,
+  Button,
+  BUTTON_VARIANT,
+  Stack,
+  Text,
+} from '@donotdev/components';
 import { useTranslation } from '@donotdev/core';
 
 import {
@@ -47,7 +54,9 @@ const typedEmail = (event: MouseEvent<HTMLButtonElement>): string => {
 /**
  * Email/password form with three views: sign in (remember me, forgot password),
  * sign up (password policy + strength, breached-password check, confirmation,
- * consent) and forgot password. Success calls `onSuccess` at once; what the user must
+ * consent) and forgot password. `onSignUp` sends the sign-in view's sign-up link to the
+ * app's own sign-up instead of the built-in view; `resetConfirmation="inline"` confirms the
+ * forgot-password request in the form instead of a toast. Success calls `onSuccess` at once; what the user must
  * still do arrives as a toast that stays until dismissed. With `confirmation="code"`,
  * a sign-up (or a sign-in of an unconfirmed address) shows the code step instead, and
  * `onSuccess` runs once the code signed the user in.
@@ -66,6 +75,8 @@ function EmailPasswordForm({
   tos,
   privacy,
   confirmation = 'toast',
+  resetConfirmation = 'toast',
+  onSignUp,
 }: EmailPasswordFormProps) {
   const { t } = useTranslation('auth');
   const [view, setView] = useState<EmailAuthMode>(mode);
@@ -86,7 +97,10 @@ function EmailPasswordForm({
       } else onSuccess?.(undefined);
     },
   });
-  const reset = usePasswordResetRequest(options);
+  const reset = usePasswordResetRequest({
+    ...options,
+    toast: resetConfirmation === 'toast',
+  });
 
   if (codeEmail !== null) {
     return (
@@ -125,6 +139,12 @@ function EmailPasswordForm({
         <Text variant="muted">{t('forgotPassword.intro')}</Text>
         <AuthEmailField defaultValue={email} />
         <AuthFormAlerts />
+        {reset.sent && resetConfirmation === 'inline' && (
+          <Alert
+            variant={ALERT_VARIANT.SUCCESS}
+            description={t('forgotPassword.check_email_safe')}
+          />
+        )}
         <AuthSubmitButton />
         <Stack align="center">{link(t('back'), 'signin')}</Stack>
       </AuthForm>
@@ -157,7 +177,17 @@ function EmailPasswordForm({
         <Text as="span" variant="muted">
           |
         </Text>
-        {link(t('actions.sign_up_submit'), 'signup')}
+        {onSignUp ? (
+          <Button
+            type="button"
+            variant={BUTTON_VARIANT.LINK}
+            onClick={onSignUp}
+          >
+            {t('actions.sign_up_submit')}
+          </Button>
+        ) : (
+          link(t('actions.sign_up_submit'), 'signup')
+        )}
       </Stack>
     </AuthForm>
   );

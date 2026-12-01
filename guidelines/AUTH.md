@@ -211,7 +211,7 @@ Firebase records no confirmation time: a verified Firebase address carries the a
 | `'toast'` (default) | Toast "Check your email" with Resend; the link in the email confirms | Form error with "Resend verification email" | All |
 | `'code'` | No toast. `onSuccess({ awaitingConfirmation: true, email })`: show the code step | A fresh code is sent (`sendEmailVerification`), then `onCodeSent(email)`: show the code step. A rate-limited resend (a code went out moments ago) still calls `onCodeSent`: that code stays valid; other resend errors are the form error | Implements `verifyEmailCode` (Supabase) |
 
-**Sign-up, whole flow, app fields and steps included: `EmailSignUpFlow`.** Account (email, password, the app's `fields`) → 6-digit emailed code → the app's `steps` → `onDone(user)`. The flow renders each step's title, description and "Step n of N" (i18n `auth:signUpFlow.*`, `auth:codeConfirmation.intro`); the host (sheet, page) renders nothing per step. No toast: every error and "new code sent" is inline.
+**Sign-up, whole flow, app fields and steps included: `EmailSignUpFlow`.** Account (email, password, the app's `fields`) → 6-digit emailed code → the app's `steps` → `onDone(user)`. The flow renders each step's title, description and "Step n of N" (i18n `auth:signUpFlow.*`, `auth:codeConfirmation.intro`); the host (sheet, page) renders nothing per step. `accountTitle` replaces the account step's title when the host's own title already says it (e.g. a sheet titled "Create my account"). No toast: every error and "new code sent" is inline.
 
 ```tsx
 import { AuthNameField, EmailSignUpFlow } from '@donotdev/auth';
@@ -244,6 +244,8 @@ Fixed behaviour (no props):
 - **Needs:** a provider with `verifyEmailCode` (Supabase) and a confirmation template with the code (`{{ .Token }}`). Other password rules: compose the pieces below. CAPTCHA: built in, see [CAPTCHA (Turnstile)](#captcha-turnstile).
 
 **Whole flow, no app code:** `<EmailPasswordForm confirmation="code" onSuccess={close} />` (sign-up or unconfirmed sign-in → code step → signed in → `onSuccess`; "Change address" goes back to the form).
+
+**App-owned sign-up, inline reset (sheet):** `<EmailPasswordForm confirmation="code" resetConfirmation="inline" onSignUp={openMySignUp} onSuccess={close} />`. `onSignUp` makes the sign-in view's "Create my account" link call the app's own sign-up (a custom flow) instead of switching to the built-in sign-up view. `resetConfirmation="inline"` confirms the forgot-password request in the form (success alert, same message for any address) instead of the toast that stays until dismissed.
 
 **Composed (sheet, own fields):**
 

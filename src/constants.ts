@@ -180,6 +180,20 @@ export interface EmailPasswordFormProps
    * @default 'toast'
    */
   confirmation?: 'toast' | 'code';
+  /**
+   * How the forgot-password request confirms (default `'toast'`: a toast that stays until
+   * dismissed). `'inline'`: no toast, the same anti-enumeration message shows as a success
+   * alert in the form (for a form in a sheet or dialog).
+   * @default 'toast'
+   */
+  resetConfirmation?: 'toast' | 'inline';
+  /**
+   * The app's own sign-up. Set: the sign-in view's "Create my account" link calls it
+   * instead of switching to the built-in sign-up view (which is then unreachable from
+   * the form, except through `mode="signup"`). Use it when the app's sign-up is its
+   * own flow.
+   */
+  onSignUp?: () => void;
 }
 
 /**

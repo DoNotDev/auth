@@ -296,3 +296,44 @@ describe('EmailPasswordForm confirmation="code"', () => {
     expect((screen.getByLabelText(/^Email$/) as HTMLInputElement).value).toBe('new@b.co');
   });
 });
+
+describe('EmailPasswordForm onSignUp and resetConfirmation', () => {
+  it('onSignUp: the sign-up link calls it and the sign-in view stays', async () => {
+    const onSignUp = vi.fn();
+    render(<EmailPasswordForm onSignUp={onSignUp} />);
+    await click(/Create account/);
+    expect(onSignUp).toHaveBeenCalledTimes(1);
+    expect(screen.queryByLabelText(/^Confirm Password$/)).toBeNull();
+    expect(screen.getByRole('button', { name: /^Sign In$/ })).toBeTruthy();
+  });
+
+  it('no onSignUp: the sign-up link switches to the built-in sign-up view', async () => {
+    render(<EmailPasswordForm tos={false} privacy={false} />);
+    await click(/Create account/);
+    expect(screen.getByLabelText(/^Confirm Password$/)).toBeTruthy();
+  });
+
+  it('resetConfirmation="inline": the request confirms in the form, no toast', async () => {
+    api.sendPasswordResetEmail.mockResolvedValue(undefined);
+    render(<EmailPasswordForm resetConfirmation="inline" />);
+    await click(/Forgot/);
+    type(/^Email$/, 'pro@b.co');
+    await act(async () => {
+      fireEvent.submit(screen.getByLabelText(/^Email$/).closest('form')!);
+    });
+    await screen.findByText(/If an account exists/);
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it('default resetConfirmation: a toast, no inline message', async () => {
+    api.sendPasswordResetEmail.mockResolvedValue(undefined);
+    render(<EmailPasswordForm />);
+    await click(/Forgot/);
+    type(/^Email$/, 'pro@b.co');
+    await act(async () => {
+      fireEvent.submit(screen.getByLabelText(/^Email$/).closest('form')!);
+    });
+    await waitFor(() => expect(toast).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(/If an account exists/)).toBeNull();
+  });
+});

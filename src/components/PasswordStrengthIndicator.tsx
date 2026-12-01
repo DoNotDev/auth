@@ -159,7 +159,7 @@ export function PasswordStrengthIndicator({
       <Stack gap="tight">
         <Stack direction="row" align="center" justify="between" gap="tight">
           <Text as="span" level="caption" variant="muted">
-            {t('passwordStrength.label')}:
+            {t('labelColon', { label: t('passwordStrength.label') })}
           </Text>
           <Text
             as="strong"
@@ -182,7 +182,7 @@ export function PasswordStrengthIndicator({
       {showRequirements && (
         <Stack gap="tight" className="dndev-password-requirements">
           <Text as="strong" level="caption" variant="muted">
-            {t('passwordRequirements')}:
+            {t('labelColon', { label: t('passwordRequirements') })}
           </Text>
           <Stack gap="tight" data-inset="true">
             {requirements.map((req, index) => (
