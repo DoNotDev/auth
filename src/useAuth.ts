@@ -542,6 +542,44 @@ export function useAuth<K extends keyof AuthAPI>(key: K): AuthAPI[K] {
     return _a.instance.listUsers();
   }, []);
 
+  // Fails loud: a provider without an OAuth server must never look like an answered consent.
+  const oauthServer = useCallback(() => {
+    const instance = _a.instance;
+    if (!isClient() || !instance) {
+      throw new DoNotDevError(
+        'Authentication is not ready',
+        ERROR_CODES.UNAVAILABLE,
+        { source: 'auth' }
+      );
+    }
+    const { getOAuthConsent, approveOAuthConsent, denyOAuthConsent } = instance;
+    if (!getOAuthConsent || !approveOAuthConsent || !denyOAuthConsent) {
+      throw new DoNotDevError(
+        'OAuth consent is not supported by this auth provider',
+        ERROR_CODES.UNIMPLEMENTED,
+        { source: 'auth' }
+      );
+    }
+    return {
+      get: getOAuthConsent.bind(instance),
+      approve: approveOAuthConsent.bind(instance),
+      deny: denyOAuthConsent.bind(instance),
+    };
+  }, []);
+
+  const getOAuthConsent = useCallback(
+    async (authorizationId: string) => oauthServer().get(authorizationId),
+    [oauthServer]
+  );
+  const approveOAuthConsent = useCallback(
+    async (authorizationId: string) => oauthServer().approve(authorizationId),
+    [oauthServer]
+  );
+  const denyOAuthConsent = useCallback(
+    async (authorizationId: string) => oauthServer().deny(authorizationId),
+    [oauthServer]
+  );
+
   const canRememberMe = useCallback((): boolean => {
     const instance = _a.instance;
     if (!isClient() || !instance?.setRememberMe) return false;
@@ -581,6 +619,9 @@ export function useAuth<K extends keyof AuthAPI>(key: K): AuthAPI[K] {
     confirmPasswordReset,
     sendEmailVerification,
     verifyEmailCode,
+    getOAuthConsent,
+    approveOAuthConsent,
+    denyOAuthConsent,
     getEmailVerificationStatus,
     isEmailVerificationEnabled,
     sendSignInLinkToEmail,

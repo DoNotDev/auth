@@ -65,6 +65,7 @@ TypeScript autocomplete shows you everything available.
 - **`sendPasswordResetEmail(email)`** - Reset password
 - **`sendEmailVerification(email?)`** - Send (again) the confirmation email or code
 - **`verifyEmailCode(email, code)`** - Confirm a sign-up address with the emailed code; signs the user in (providers implementing it: Supabase)
+- **`getOAuthConsent(id)` / `approveOAuthConsent(id)` / `denyOAuthConsent(id)`** - The consent page of the app's auth as an OAuth 2.1 server (an agent asks to act for the signed-in user); approve / deny send the browser back to the client. `OAuthConsentTemplate` (`@donotdev/templates`) uses them (providers implementing them: Supabase)
 
 **Admin:**
 
