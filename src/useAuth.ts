@@ -580,6 +580,39 @@ export function useAuth<K extends keyof AuthAPI>(key: K): AuthAPI[K] {
     [oauthServer]
   );
 
+  // Fails loud: a provider without OAuth grants must never look like "no agent connected".
+  const oauthGrants = useCallback(() => {
+    const instance = _a.instance;
+    if (!isClient() || !instance) {
+      throw new DoNotDevError(
+        'Authentication is not ready',
+        ERROR_CODES.UNAVAILABLE,
+        { source: 'auth' }
+      );
+    }
+    const { listOAuthGrants, revokeOAuthGrant } = instance;
+    if (!listOAuthGrants || !revokeOAuthGrant) {
+      throw new DoNotDevError(
+        'OAuth grants are not supported by this auth provider',
+        ERROR_CODES.UNIMPLEMENTED,
+        { source: 'auth' }
+      );
+    }
+    return {
+      list: listOAuthGrants.bind(instance),
+      revoke: revokeOAuthGrant.bind(instance),
+    };
+  }, []);
+
+  const listOAuthGrants = useCallback(
+    async () => oauthGrants().list(),
+    [oauthGrants]
+  );
+  const revokeOAuthGrant = useCallback(
+    async (clientId: string) => oauthGrants().revoke(clientId),
+    [oauthGrants]
+  );
+
   const canRememberMe = useCallback((): boolean => {
     const instance = _a.instance;
     if (!isClient() || !instance?.setRememberMe) return false;
@@ -622,6 +655,8 @@ export function useAuth<K extends keyof AuthAPI>(key: K): AuthAPI[K] {
     getOAuthConsent,
     approveOAuthConsent,
     denyOAuthConsent,
+    listOAuthGrants,
+    revokeOAuthGrant,
     getEmailVerificationStatus,
     isEmailVerificationEnabled,
     sendSignInLinkToEmail,

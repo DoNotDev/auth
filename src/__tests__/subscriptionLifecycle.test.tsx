@@ -44,6 +44,7 @@ describe('native server grant → Supabase refresh → auth access', () => {
     const currentSession = () => ({ user: currentUser(), access_token: 'refreshed-token' });
     const api = {
       getSession: vi.fn(async () => ({ data: { session: currentSession() }, error: null })),
+      getClaims: vi.fn(async () => ({ data: { claims: {} }, error: null })),
       getUser: vi.fn(async () => ({ data: { user: currentUser() }, error: null })),
       refreshSession: vi.fn(async () => ({ data: { session: currentSession() }, error: null })),
       admin: {

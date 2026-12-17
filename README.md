@@ -66,6 +66,7 @@ TypeScript autocomplete shows you everything available.
 - **`sendEmailVerification(email?)`** - Send (again) the confirmation email or code
 - **`verifyEmailCode(email, code)`** - Confirm a sign-up address with the emailed code; signs the user in (providers implementing it: Supabase)
 - **`getOAuthConsent(id)` / `approveOAuthConsent(id)` / `denyOAuthConsent(id)`** - The consent page of the app's auth as an OAuth 2.1 server (an agent asks to act for the signed-in user); approve / deny send the browser back to the client. `OAuthConsentTemplate` (`@donotdev/templates`) uses them (providers implementing them: Supabase)
+- **`listOAuthGrants()` / `revokeOAuthGrant(clientId)`** - The agents (OAuth clients) the signed-in user allowed, newest first, and taking one back (its sessions end, its tokens stop working). `ConnectedAgents` (`@donotdev/templates`, in `ProfileTemplate` when the app has an MCP server) uses them (providers implementing them: Supabase); throw on a provider without them
 
 **Admin:**
 
