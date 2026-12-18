@@ -283,6 +283,10 @@ return (
 
 ---
 
+## Invitations (Supabase)
+
+An account created by invitation (`auth.admin.inviteUserByEmail`, in an Edge Function) needs no app code: the link in the e-mail signs the invited user in and opens the framework's new password dialog (the password reset one). Allow the `redirectTo` address in the project's redirect URLs.
+
 ## CAPTCHA (Turnstile)
 
 Supabase Auth only (Cloudflare Turnstile). Framework-owned: no prop, no app code. The switch is the public env var `TURNSTILE_SITE_KEY`; without it there is no script, no widget and no token.
